@@ -32,7 +32,15 @@ export default function TransactionsPage() {
 
   // Стейт для формы создания транзакции
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formData, setFormData] = useState({ id: `TX-${Date.now()}`, user_id: 'user-1', amount: 1000, device_id: 'iphone-12' });
+  const [formData, setFormData] = useState({ 
+    id: `TX-${Date.now()}`, 
+    user_id: 'user-1', 
+    amount: 1000, 
+    device_id: 'iphone-12',
+    transaction_type: 'payment',
+    merchant_category: 'retail',
+    location: 'Moscow'
+  });
 
   const loadData = async () => {
     setLoading(true);

@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+import hashlib
+import numpy as np
 from backend.ml.inference import model
 from backend.db import models
 from backend.core.logging import get_logger, log_audit_event
@@ -30,18 +32,58 @@ def build_features(db: Session, tx_data: dict) -> dict:
         "amount": tx_data["amount"],
         "amount_ratio": round(tx_data["amount"] / avg_amount, 2) if avg_amount > 0 else 1.0,
         "is_new_device": 1 if is_new_device else 0,
-        "tx_count_history": tx_count
+        "tx_count_history": tx_count,
+        "transaction_type": tx_data.get("transaction_type", "payment"),
+        "merchant_category": tx_data.get("merchant_category", "retail"),
+        "location": tx_data.get("location", "unknown")
     }
 
+def generate_pseudo_features(tx_id: str) -> dict:
+    """
+    Генерирует стабильные псевдо-случайные V1-V28 на основе хэша ID транзакции.
+    Одинаковый ID всегда даст одинаковые признаки.
+    """
+    # Создаем seed из ID
+    seed = int(hashlib.md5(str(tx_id).encode()).hexdigest(), 16) % (2**32)
+    rng = np.random.default_rng(seed)
+    
+    # В реальном датасете V-признаки распределены примерно от -3 до +3
+    # Используем нормальное распределение со средним 0 и отклонением 1.5
+    v_features = {}
+    for i in range(1, 29):
+        v_features[f'V{i}'] = float(rng.normal(0, 1.5))
+        
+    return v_features
+
 def process_transaction(db: Session, transaction_data: dict) -> dict:
-    # 1. Собираем признаки
+    # 1. Собираем бизнес-признаки
     features = build_features(db, transaction_data)
     
-    # 2. Отдаем признаки модели
-    score = model.predict(features)
+    # 2. Генерируем псевдо-признаки
+    tx_id = str(transaction_data.get("id", "unknown"))
+    pseudo_v_features = generate_pseudo_features(tx_id)
     
-    # 2.1. Получаем объяснения
-    reasons = model.get_explanations(features, score) 
+    # 3. Формируем вектор для модели
+    model_features = {
+        'amount': features['amount'],
+        'scaled_time': 0.0,
+        **pseudo_v_features
+    }
+    
+    # 4. Отдаем в модель
+    score = model.predict(model_features)
+    
+    # Если сумма критически большая, мы не доверяем слепой ML-модели
+    amount = features['amount']
+    if amount > 1_000_000:
+        score = max(score, 0.95)  # Принудительно ставим высокий риск
+    elif amount > 100_000:
+        score = max(score, 0.75)  # Отправляем на проверку
+        
+    # 5. Получаем объяснения (добавим туда причину по сумме)
+    reasons = model.get_explanations(features, score)
+    if amount > 1_000_000:
+        reasons.insert(0, {"type": "risk", "text": "Критически крупная сумма (бизнес-правило)"})
 
     # 3. Получаем пороги
     thresholds = db.query(models.Threshold).first()
@@ -70,7 +112,10 @@ def process_transaction(db: Session, transaction_data: dict) -> dict:
         decision=decision,
         threshold_low=thresholds.low_max,      
         threshold_medium=thresholds.medium_max,
-        reasons=reasons
+        reasons=reasons,
+        transaction_type=transaction_data.get("transaction_type"),
+        merchant_category=transaction_data.get("merchant_category"),
+        location=transaction_data.get("location")
     )
     db.add(db_tx)
     db.commit()

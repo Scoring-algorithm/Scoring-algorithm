@@ -17,6 +17,9 @@ class TransactionRequest(BaseModel):
     amount: float
     currency: str = "RUB"
     device_id: str | None = None
+    transaction_type: str | None = "payment"
+    merchant_category: str | None = "retail"
+    location: str | None = "unknown"
 
 @router.post("/score")
 def score_transaction(tx: TransactionRequest, db: Session = Depends(get_db)):

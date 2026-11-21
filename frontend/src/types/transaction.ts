@@ -28,6 +28,9 @@ export interface Transaction {
   reasons?: Reason[]; 
   created_at: string;
   features_used?: Feature;
+  transaction_type?: string;
+  merchant_category?: string;
+  location?: string;
 }
 
 export interface Thresholds {

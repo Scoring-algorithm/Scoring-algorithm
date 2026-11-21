@@ -16,7 +16,9 @@ class Transaction(Base):
     threshold_low = Column(Float, nullable=True)
     threshold_medium = Column(Float, nullable=True)
     reasons = Column(JSON, nullable=True)
-    
+    transaction_type = Column(String, nullable=True)
+    merchant_category = Column(String, nullable=True)
+    location = Column(String, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 class Threshold(Base):
