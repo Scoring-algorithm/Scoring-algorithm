@@ -42,7 +42,7 @@ X = df[FEATURES]
 y = df['Class']
 
 # ---------------------------------------------------------
-# 2. Train/Test Split (стратифицированный)
+# 2. Train/Test Split
 # ---------------------------------------------------------
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
@@ -73,12 +73,12 @@ model = xgb.XGBClassifier(
     colsample_bytree=0.8,
     random_state=42,
     n_jobs=-1,
-    eval_metric='aucpr'  # Оптимизируем под AUPRC, так как это рекомендовано для дисбаланса
+    eval_metric='aucpr'
 )
 model.fit(X_train_res, y_train_res, eval_set=[(X_test, y_test)], verbose=False)
 
 # ---------------------------------------------------------
-# 5. Оценка (с акцентом на AUPRC)
+# 5. Оценка
 # ---------------------------------------------------------
 y_pred_proba = model.predict_proba(X_test)[:, 1]
 y_pred = model.predict(X_test)
@@ -98,6 +98,6 @@ MODEL_DIR = Path(__file__).resolve().parent.parent / 'models' / 'champion'
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 joblib.dump(model, MODEL_DIR / 'model.pkl')
-joblib.dump(scaler, MODEL_DIR / 'scaler.pkl')  # Скейлер тоже нужен на инференсе!
+joblib.dump(scaler, MODEL_DIR / 'scaler.pkl')
 
 print(f"\nМодель и скейлер сохранены в: {MODEL_DIR}")

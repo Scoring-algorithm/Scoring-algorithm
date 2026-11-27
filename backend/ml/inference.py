@@ -58,16 +58,45 @@ class ScoringModel:
             logger.error(f"Ошибка предсказания модели: {e}")
             return 0.5
 
-    def get_explanations(self, features: dict, score: float) -> list[dict]:
-        # Оставляем наш старый добрый XAI на бизнес-фичах
+    def get_explanations(self, features: dict, score: float, decision: str) -> list[dict]:
+        """
+        Генерирует причины, адаптируя их цвет (type) под итоговое решение.
+        """
         explanations = []
+        
         amount = features.get('amount', 0)
+        ratio = features.get('amount_ratio', 1.0)
+        is_new_device = features.get('is_new_device', 0)
+        tx_count = features.get('tx_count_history', 0)
+
+        # Если решение "approve" (одобрено), то риски не считаются критическими.
+        # Делаем их нейтральными (серыми), чтобы не пугать пользователя.
+        risk_type = "risk" if decision in ["reject", "review"] else "neutral"
+        
+        # 1. Сумма
         if amount > 50000:
-            explanations.append({"type": "risk", "text": "Крупная сумма транзакции"})
-        if features.get('is_new_device') == 1:
-            explanations.append({"type": "risk", "text": "Новое устройство"})
+            explanations.append({"type": risk_type, "text": "Крупная сумма транзакции"})
+        elif ratio > 3.0:
+            explanations.append({"type": risk_type, "text": f"Сумма превышает обычную в {ratio:.1f} раз(а)"})
+        elif ratio < 0.5 and amount < 30000:
+            explanations.append({"type": "safe", "text": "Сумма ниже обычной"})
+
+        # 2. Устройство
+        if is_new_device == 1:
+            explanations.append({"type": risk_type, "text": "Новое устройство"})
+        else:
+            explanations.append({"type": "safe", "text": "Привычное устройство"})
+
+        # 3. История
+        if tx_count == 0:
+            explanations.append({"type": risk_type, "text": "Первая транзакция пользователя"})
+        elif tx_count > 5:
+            explanations.append({"type": "safe", "text": "Стабильная история транзакций"})
+
+        # Если ничего не добавилось, ставим базовый нейтральный фактор
         if not explanations:
-            explanations.append({"type": "safe", "text": "Стандартный профиль"})
+            explanations.append({"type": "neutral", "text": "Стандартный профиль"})
+            
         return explanations
 
 model = ScoringModel(model_path=settings.model_path)

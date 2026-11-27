@@ -39,16 +39,10 @@ def build_features(db: Session, tx_data: dict) -> dict:
     }
 
 def generate_pseudo_features(tx_id: str) -> dict:
-    """
-    Генерирует стабильные псевдо-случайные V1-V28 на основе хэша ID транзакции.
-    Одинаковый ID всегда даст одинаковые признаки.
-    """
     # Создаем seed из ID
     seed = int(hashlib.md5(str(tx_id).encode()).hexdigest(), 16) % (2**32)
     rng = np.random.default_rng(seed)
     
-    # В реальном датасете V-признаки распределены примерно от -3 до +3
-    # Используем нормальное распределение со средним 0 и отклонением 1.5
     v_features = {}
     for i in range(1, 29):
         v_features[f'V{i}'] = float(rng.normal(0, 1.5))
@@ -59,11 +53,10 @@ def process_transaction(db: Session, transaction_data: dict) -> dict:
     # 1. Собираем бизнес-признаки
     features = build_features(db, transaction_data)
     
-    # 2. Генерируем псевдо-признаки
     tx_id = str(transaction_data.get("id", "unknown"))
     pseudo_v_features = generate_pseudo_features(tx_id)
     
-    # 3. Формируем вектор для модели
+    # 2. Формируем вектор для модели
     model_features = {
         'amount': features['amount'],
         'scaled_time': 0.0,
@@ -80,7 +73,7 @@ def process_transaction(db: Session, transaction_data: dict) -> dict:
     elif amount > 100_000:
         score = max(score, 0.75)  # Отправляем на проверку
         
-    # 5. Получаем объяснения (добавим туда причину по сумме)
+    # 5. Получаем объяснения 
     reasons = model.get_explanations(features, score)
     if amount > 1_000_000:
         reasons.insert(0, {"type": "risk", "text": "Критически крупная сумма (бизнес-правило)"})
@@ -100,6 +93,9 @@ def process_transaction(db: Session, transaction_data: dict) -> dict:
         decision = "review"
     else:
         decision = "reject"
+
+    # 5. Получаем объяснения (ПЕРЕДАЕМ decision СЮДА)
+    reasons = model.get_explanations(features, score, decision) 
 
     # 5. Сохраняем в БД
     db_tx = models.Transaction(
@@ -142,7 +138,6 @@ def process_transaction(db: Session, transaction_data: dict) -> dict:
         "reasons": reasons
     }
 
-# ОБНОВЛЕННАЯ ФУНКЦИЯ
 def get_filtered_transactions(db: Session, user_id: str | None = None, decision: str | None = None, skip: int = 0, limit: int = 50):
     """Выборка последних транзакций с фильтрацией, пагинацией и общим количеством."""
     query = db.query(models.Transaction)

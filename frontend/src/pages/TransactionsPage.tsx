@@ -293,23 +293,30 @@ export default function TransactionsPage() {
               </div>
             </div>
             
-            {/* ПРИЧИНЫ РЕШЕНИЯ */}
-            {selected.reasons && selected.reasons.length > 0 && (
-              <div style={{ marginTop: 16 }}>
-                <div style={{ fontSize: 13, color: '#64748b', marginBottom: 12, fontWeight: 600 }}>Факторы, повлиявшие на решение:</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {selected.reasons.map((r, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
-                      <span style={{ 
-                        width: 10, height: 10, borderRadius: '50%', 
-                        background: r.type === 'risk' ? '#dc2626' : r.type === 'safe' ? '#16a34a' : '#94a3b8' 
-                      }}></span>
-                      <span style={{ color: '#334155', fontWeight: 500 }}>{r.text}</span>
-                    </div>
-                  ))}
+              {/* БЛОК: ПРИЧИНЫ РЕШЕНИЯ */}
+              {selected.reasons && selected.reasons.length > 0 && (
+                <div style={{ marginTop: 16 }}>
+                  <div style={{ fontSize: 13, color: '#64748b', marginBottom: 12, fontWeight: 600 }}>
+                    {selected.decision === 'approve' ? 'Факторы, учтенные при одобрении:' : 'Факторы, повлиявшие на решение:'}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {selected.reasons.map((r, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+                        <span style={{ 
+                          width: 10, height: 10, borderRadius: '50%', 
+                          background: r.type === 'risk' ? '#dc2626' : r.type === 'safe' ? '#16a34a' : '#94a3b8' 
+                        }}></span>
+                        <span style={{ 
+                          color: r.type === 'risk' ? '#991b1b' : r.type === 'safe' ? '#166534' : '#475569', 
+                          fontWeight: 500 
+                        }}>
+                          {r.text}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 32 }}>
               <Button onClick={() => setSelected(null)}>Закрыть</Button>
