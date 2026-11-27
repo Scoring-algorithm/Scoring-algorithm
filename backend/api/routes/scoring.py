@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Dict
 import csv                                
 from io import StringIO 
 from backend.db.database import get_db
@@ -20,6 +20,8 @@ class TransactionRequest(BaseModel):
     transaction_type: str | None = "payment"
     merchant_category: str | None = "retail"
     location: str | None = "unknown"
+    scaled_time: float = 0.0
+    v_features: Dict[str, float] | None = None 
 
 @router.post("/score")
 def score_transaction(tx: TransactionRequest, db: Session = Depends(get_db)):

@@ -25,7 +25,8 @@ export interface Transaction {
   decision: Decision;
   threshold_low: number | null;
   threshold_medium: number | null;
-  reasons?: Reason[]; 
+  reasons?: Reason[];
+  model_features?: Record<string, number>; 
   created_at: string;
   features_used?: Feature;
   transaction_type?: string;

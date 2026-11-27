@@ -33,7 +33,17 @@ export const apiService = {
     return res.data;
   },
 
-  scoreTransaction: async (data: { id: string; user_id: string; amount: number; device_id?: string; }): Promise<Transaction> => {
+ scoreTransaction: async (data: { 
+    id: string; 
+    user_id: string; 
+    amount: number; 
+    device_id?: string;
+    transaction_type?: string;
+    merchant_category?: string;
+    location?: string;
+    scaled_time?: number;
+    v_features?: Record<string, number>;
+  }): Promise<Transaction> => {
     const res = await api.post('/score', data);
     return res.data;
   },

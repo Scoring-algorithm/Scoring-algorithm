@@ -39,7 +39,9 @@ export default function TransactionsPage() {
     device_id: 'iphone-12',
     transaction_type: 'payment',
     merchant_category: 'retail',
-    location: 'Moscow'
+    location: 'Moscow',
+    scaled_time: 0,
+    v1: 0, v2: 0, v3: 0, v4: 0, v5: 0
   });
 
   const loadData = async () => {
@@ -92,10 +94,27 @@ export default function TransactionsPage() {
         id: formData.id,
         user_id: formData.user_id,
         amount: Number(formData.amount),
-        device_id: formData.device_id
+        device_id: formData.device_id,
+        transaction_type: formData.transaction_type,
+        merchant_category: formData.merchant_category,
+        location: formData.location,
+        // Передаем V-признаки как объект
+        scaled_time: Number(formData.scaled_time),
+        v_features: {
+          "V1": Number(formData.v1),
+          "V2": Number(formData.v2),
+          "V3": Number(formData.v3),
+          "V4": Number(formData.v4),
+          "V5": Number(formData.v5),
+        }
       });
-      setIsFormOpen(false);
-      setFormData({ ...formData, id: `TX-${Date.now()}`, amount: 1000 });
+      // ... (сброс формы)
+      setFormData({ 
+        ...formData, 
+        id: `TX-${Date.now()}`, 
+        amount: 1000,
+        v1: 0, v2: 0, v3: 0, v4: 0, v5: 0 
+      });
       setPage(0);
       loadData(); 
     } catch (e) {
@@ -328,7 +347,16 @@ export default function TransactionsPage() {
       {/* Модалка создания */}
       {isFormOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <form onSubmit={handleScore} style={{ background: '#fff', padding: 24, borderRadius: 12, width: 400 }}>
+          <form onSubmit={handleScore} style={{ 
+            background: '#fff', 
+            padding: 24, 
+            borderRadius: 12, 
+            width: 500,             // Чуть шире (было 400)
+            maxHeight: '90vh',      // Не выше 90% экрана
+            overflowY: 'auto',      // Включаем скролл, если контент не влезает
+            display: 'flex', 
+            flexDirection: 'column'
+            }}>
             <h2>Новая транзакция</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -343,6 +371,35 @@ export default function TransactionsPage() {
                 Device ID
                 <input value={formData.device_id} onChange={e => setFormData({...formData, device_id: e.target.value})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
               </label>
+                            <details style={{ marginTop: 8, padding: 8, background: '#f8fafc', borderRadius: 8 }}>
+                <summary style={{ fontSize: 13, color: '#64748b', cursor: 'pointer', fontWeight: 600 }}>Параметры ML-модели (V1-V5)</summary>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                    V1
+                    <input type="number" step="any" value={formData.v1} onChange={e => setFormData({...formData, v1: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                    V2
+                    <input type="number" step="any" value={formData.v2} onChange={e => setFormData({...formData, v2: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                    V3
+                    <input type="number" step="any" value={formData.v3} onChange={e => setFormData({...formData, v3: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                    V4
+                    <input type="number" step="any" value={formData.v4} onChange={e => setFormData({...formData, v4: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                    V5
+                    <input type="number" step="any" value={formData.v5} onChange={e => setFormData({...formData, v5: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                    Scaled Time
+                    <input type="number" step="any" value={formData.scaled_time} onChange={e => setFormData({...formData, scaled_time: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  </label>
+                </div>
+              </details>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
               <Button variant="secondary" onClick={() => setIsFormOpen(false)}>Отмена</Button>
