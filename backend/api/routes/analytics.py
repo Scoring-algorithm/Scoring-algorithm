@@ -28,11 +28,6 @@ def get_dashboard_analytics(db: Session = Depends(get_db)):
         total_amount += (amount or 0)
 
     # 2. Топ причин по отказу
-# backend/api/routes/analytics.py
-
-# ... (внутри get_dashboard_analytics) ...
-
-    # 2. Топ причин по отказу
     rejected_txs = db.query(models.Transaction.reasons).filter(models.Transaction.decision == 'reject').all()
     all_reasons = []
     
@@ -113,7 +108,7 @@ def get_dashboard_analytics(db: Session = Depends(get_db)):
         if dow is not None:
             daily_data[dow][decision] = count
 
-    # 5. НОВОЕ: Распределение скоринга (корзины от 0.0 до 1.0)
+    # 5. Распределение скоринга (корзины от 0.0 до 1.0)
     # Группируем скоры: 0.0-0.1, 0.1-0.2 и т.д.
     score_bins = db.query(
         (func.floor(models.Transaction.score * 10) / 10).label('bin'),
@@ -126,7 +121,7 @@ def get_dashboard_analytics(db: Session = Depends(get_db)):
         count = next((c for b, c in score_bins if b == bin_val), 0)
         score_distribution.append({"range": f"{bin_val:.1f}-{bin_val+0.1:.1f}", "count": count})
 
-    # 6. НОВОЕ: Топ-5 пользователей по количеству отказов
+    # 6. Топ-5 пользователей по количеству отказов
     risky_users_query = db.query(
         models.Transaction.user_id,
         func.count(models.Transaction.id).label('reject_count')
@@ -134,16 +129,16 @@ def get_dashboard_analytics(db: Session = Depends(get_db)):
     
     top_risky_users = [{"user_id": u, "count": c} for u, c in risky_users_query]
 
-        # 7. НОВОЕ: Общий средний скор по всей базе
+        # 7. Общий средний скор по всей базе
     overall_avg_score = db.query(func.avg(models.Transaction.score)).scalar() or 0.0
 
     return {
         "summary": summary,
         "total_amount": total_amount,
         "top_rejections": top_rejections,
-        "overall_avg_score": round(overall_avg_score, 2), # <--- НОВОЕ
+        "overall_avg_score": round(overall_avg_score, 2), 
         "monthly_trends": monthly_trends,
         "daily_trends": list(daily_data.values()),
-        "score_distribution": score_distribution, # <--- НОВОЕ
-        "top_risky_users": top_risky_users        # <--- НОВОЕ
+        "score_distribution": score_distribution, 
+        "top_risky_users": top_risky_users        
     }

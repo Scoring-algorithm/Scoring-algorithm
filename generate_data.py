@@ -7,9 +7,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 API_URL = "http://localhost:8000/score"
 TOTAL_REQUESTS = 9573
-MAX_WORKERS = 5 # Количество одновременных потоков (курьеров)
+MAX_WORKERS = 5 # Количество одновременных потоков
 
-# Создаем сессию для переиспользования соединений (сильно ускоряет работу)
+# Создаем сессию для переиспользования соединений
 session = requests.Session()
 
 USERS = ["user-1", "user-2", "user-3", "user-4", "user-5", "vip-client-88"]
