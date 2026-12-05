@@ -15,11 +15,17 @@ app = FastAPI(title="Scoring Service", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], # Адрес фронтенда Алисы
+    allow_origins=[
+        "http://localhost:5173",    # Vite (локальная разработка)
+        "http://127.0.0.1:5173",    # Vite (локальная разработка)
+        "http://localhost",         # Docker (Nginx на 80 порту)
+        "http://127.0.0.1",         # Docker (Nginx на 80 порту)
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.middleware("http")
 async def add_request_id(request: Request, call_next):
