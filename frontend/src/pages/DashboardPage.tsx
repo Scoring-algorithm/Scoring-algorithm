@@ -43,7 +43,7 @@ export default function DashboardPage() {
   if (loading) return <Loader />;
   if (!data || !data.summary) return <div>Нет данных для отображения</div>;
 
-  const { summary, total_amount, top_rejections, monthly_trends, daily_trends, score_distribution, top_risky_users, overall_avg_score } = data;
+  const { summary, top_rejections, monthly_trends, daily_trends, score_distribution, top_risky_users, overall_avg_score } = data;
   
   const total = summary.approve + summary.review + summary.reject;
   const fraudPercent = ((summary.reject / total) * 100).toFixed(1);
@@ -91,7 +91,7 @@ export default function DashboardPage() {
             </div>
           </div>
           
-        </div>ы
+        </div>
 
         {/* РЯД 2: Пирог и Распределение скоринга */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 24 }}>
@@ -110,26 +110,24 @@ export default function DashboardPage() {
                     outerRadius={90} 
                     paddingAngle={2}
                     // Добавляем подписи с процентами прямо на сегментах
-                    label={({ percent }) => `${(percent * 100).toFixed(1)}%`}
+                    label={({ percent }) => `${((percent || 0) * 100).toFixed(1)}%`}
                     labelLine={false}
                   >
                     {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                   </Pie>
                   
                   {/* Обновляем тултип, чтобы при наведении показывал и штуки, и проценты */}
-                  <Tooltip 
-                    formatter={(value: number, name: string, props: any) => [
-                      `${value} шт. (${(props.payload.value / total * 100).toFixed(1)}%)`, 
-                      name
-                    ]} 
-                  />
+                  <Tooltip formatter={(value: any, name: any, props: any) => [
+                    `${value} шт. (${((props.payload.value / total) * 100).toFixed(1)}%)`, 
+                    name
+                  ]} />
                   
                   {/* Обновляем легенду, добавляя проценты */}
                   <Legend 
                     verticalAlign="middle" 
                     align="right" 
                     layout="vertical"
-                    formatter={(value, entry: any) => {
+                    formatter={(value) => {
                       return `${value}`;
                     }}
                   />
@@ -146,7 +144,7 @@ export default function DashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="range" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(value: number) => [value, 'Кол-во транзакций']} />
+                  <Tooltip formatter={(value: any) => [value, 'Кол-во транзакций']} />
                   <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -182,7 +180,7 @@ export default function DashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                   <YAxis domain={[0, 1]} tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(value: number) => [value, 'Средний скор']} />
+                  <Tooltip formatter={(value: any) => [value, 'Средний скор']} />
                   <Line type="monotone" dataKey="avg_score" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
                 </LineChart>
               </ResponsiveContainer>

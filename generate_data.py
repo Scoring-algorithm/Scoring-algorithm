@@ -6,7 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 API_URL = "http://localhost:8000/score"
-TOTAL_REQUESTS = 9573
+TOTAL_REQUESTS = 2000
 MAX_WORKERS = 5 # Количество одновременных потоков
 
 # Создаем сессию для переиспользования соединений
@@ -26,14 +26,14 @@ def generate_v_features(is_risky=False):
 def create_transaction_payload():
     rand_val = random.random()
     
-    if rand_val < 0.70:
+    if rand_val < 0.20:
         amount = round(float(np.random.lognormal(mean=7.5, sigma=1.0)), 2)
         amount = min(amount, 9000) 
         is_risky = False
         device = random.choice(DEVICES)
         location = random.choice(LOCATIONS)
         merchant = random.choice(MERCHANTS)
-    elif rand_val < 0.90:
+    elif rand_val < 0.60:
         amount = round(random.uniform(10_000, 90_000), 2)
         is_risky = random.choice([True, False])
         device = random.choice(["unknown-pc", "linux-bot"] + DEVICES) 

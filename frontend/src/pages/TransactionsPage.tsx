@@ -53,10 +53,11 @@ export default function TransactionsPage() {
         skip: page * limit,
         limit: limit
       });
-      setTransactions(data.items);
-      setTotal(data.total);
+      setTransactions(data?.items || []);
+      setTotal(data?.total || 0);
     } catch (e) {
       console.error(e);
+      setTransactions([]);
     } finally {
       setLoading(false);
     }
@@ -198,7 +199,8 @@ export default function TransactionsPage() {
               </tr>
             </thead>
             <tbody>
-              {transactions.map((t) => (
+              {transactions && transactions.length > 0 ? (
+                transactions.map((t) => (
                 <tr key={t.id} style={{ borderBottom: '1px solid #f1f5f9', background: selected?.id === t.id ? '#f8fafc' : 'transparent' }}>
                   <td style={{ padding: 12, fontWeight: 500 }}>{t.transaction_id}</td>
                   {/* ВЫВОД ДАТЫ */}
@@ -220,7 +222,9 @@ export default function TransactionsPage() {
                     <Button variant="secondary" onClick={() => setSelected(t)}>Детали</Button>
                   </td>
                 </tr>
-              ))}
+              ))
+            ) : (
+    <tr><td colSpan={7} style={{textAlign: 'center', padding: 20}}>Нет данных</td></tr>)}
             </tbody>
           </table>
 

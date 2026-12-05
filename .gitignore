@@ -12,6 +12,7 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+wheels
 
 # Данные и модели
 data/
@@ -21,3 +22,6 @@ models/
 
 # MLflow
 mlruns/
+
+# DB
+scoring.db*

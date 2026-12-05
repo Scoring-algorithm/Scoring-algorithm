@@ -2,7 +2,7 @@ import axios from 'axios';
 import type { Transaction, Thresholds } from '../types/transaction';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000',
+  baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -11,7 +11,7 @@ export const apiService = {
     const params = new URLSearchParams();
     if (eventType) params.append('event_type', eventType);
     if (userId) params.append('user_id', userId);
-    const response = await fetch(`/api/audit/export-csv?${params.toString()}`);
+    const response = await fetch(`/audit/export-csv?${params.toString()}`);
     if (!response.ok) throw new Error('Ошибка скачивания');
     return await response.blob();
   },

@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: 
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: scoring_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Все пути теперь относятся к корню /app внутри контейнера
+      - ./scoring.db:/app/scoring.db
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - ENV_FILE=config/.env.dev
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scoring_frontend
+    ports:
+      - "80:80" # Сайт будет доступен на http://localhost (порт 80)
+    depends_on:
+      - backend
+    restart: always
