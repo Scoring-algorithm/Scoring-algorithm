@@ -2,9 +2,9 @@
 import type { Decision } from '../types/transaction';
 
 const colors: Record<Decision, string> = {
-  approve: '#16a34a', // Зеленый
-  reject: '#dc2626',  // Красный
-  review: '#f59e0b',  // Оранжевый
+  approve: 'var(--color-success)',
+  reject: 'var(--color-danger)',
+  review: 'var(--color-warning)',
 };
 
 const labels: Record<Decision, string> = {

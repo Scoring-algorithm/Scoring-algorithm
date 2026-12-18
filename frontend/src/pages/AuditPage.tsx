@@ -65,47 +65,47 @@ export default function AuditPage() {
       <h1>Аудит-лог</h1>
       
       {toastMessage && (
-        <div style={{ position: 'fixed', top: '20px', right: '20px', background: '#10b981', color: '#fff', padding: '12px 24px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 2000, fontWeight: 500, fontSize: '14px' }}>
+        <div style={{ position: 'fixed', top: '20px', right: '20px', background: 'var(--color-toast-bg)', color: 'var(--color-primary-text)', padding: '12px 24px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 2000, fontWeight: 500, fontSize: '14px' }}>
           ✅ {toastMessage}
         </div>
       )}
       
-      <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', background: '#fff', padding: '16px', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', background: 'var(--color-surface)', padding: '16px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--color-border)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>User ID</span>
-          <input type="text" value={filterUserId} onChange={(e) => handleFilterChange(setFilterUserId, e.target.value)} placeholder="Поиск по юзеру..." style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none' }} />
+          <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-muted)' }}>User ID</span>
+          <input type="text" value={filterUserId} onChange={(e) => handleFilterChange(setFilterUserId, e.target.value)} placeholder="Поиск по юзеру..." style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)', fontSize: '14px' }} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>Тип события</span>
-          <select value={filterEventType} onChange={(e) => handleFilterChange(setFilterEventType, e.target.value)} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff', minWidth: '180px', outline: 'none' }}>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-muted)' }}>Тип события</span>
+          <select value={filterEventType} onChange={(e) => handleFilterChange(setFilterEventType, e.target.value)} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)', fontSize: '14px', background: 'var(--color-surface)', minWidth: '180px' }}>
             <option value="">Все события</option>
             <option value="score_decision">score_decision</option>
             <option value="thresholds_updated">thresholds_updated</option>
           </select>
         </div>
         
-        <button onClick={handleExportCSV} style={{ padding: '8px 16px', background: '#0f172a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 500, fontSize: '14px', cursor: 'pointer', height: '35px', display: 'flex', alignItems: 'center' }}>
+        <button onClick={handleExportCSV} style={{ padding: '8px 16px', background: 'var(--color-ink-button-bg)', color: 'var(--color-ink-button-text)', border: 'none', borderRadius: '6px', fontWeight: 500, fontSize: '14px', cursor: 'pointer', height: '35px', display: 'flex', alignItems: 'center' }}>
           Выгрузить CSV
         </button>
       </div>
 
-      <div style={{ background: '#fff', padding: 24, borderRadius: 12, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-        <p style={{ color: '#64748b', marginBottom: 16 }}>Журнал неизменяемых событий (append-only).</p>
+      <div style={{ background: 'var(--color-surface)', padding: 24, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}>
+        <p style={{ color: 'var(--color-text-muted)', marginBottom: 16 }}>Журнал неизменяемых событий (append-only).</p>
         
         {loading ? <Loader /> : logs.length === 0 ? (
-          <div style={{ color: '#64748b' }}>Записи не найдены. Измените параметры фильтрации!</div>
+          <div style={{ color: 'var(--color-text-muted)' }}>Записи не найдены. Измените параметры фильтрации!</div>
         ) : (
           <>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {logs.map((log, index) => (
-                <div key={index} style={{ padding: 12, background: '#f8fafc', borderRadius: 8, fontFamily: 'monospace', fontSize: 13, borderLeft: '4px solid #3b82f6' }}>
-                  <div style={{ color: '#64748b', marginBottom: 4 }}>
+                <div key={index} style={{ padding: 12, background: 'var(--color-surface-muted)', borderRadius: 8, fontFamily: 'monospace', fontSize: 13, borderLeft: '4px solid var(--color-accent)' }}>
+                  <div style={{ color: 'var(--color-text-muted)', marginBottom: 4 }}>
                     [{new Date(log.timestamp).toLocaleString('ru-RU')}] 
-                    <b style={{ color: '#0f172a', marginLeft: 8 }}>{log.event_type}</b>
+                    <b style={{ color: 'var(--color-text)', marginLeft: 8 }}>{log.event_type}</b>
                   </div>
                   <div><b>Actor:</b> {log.actor}</div>
                   {log.payload && (
-                    <div style={{ color: '#334155', marginTop: 4 }}>
+                    <div style={{ color: 'var(--color-text-secondary)', marginTop: 4 }}>
                       {log.event_type === 'score_decision' && (
                         <>TX: {log.payload.transaction_id} | Юзер: {log.payload.user_id} | Score: <b>{log.payload.score}</b> | Decision: {log.payload.decision}</>
                       )}
@@ -120,13 +120,13 @@ export default function AuditPage() {
 
             {/* ПАГИНАЦИЯ */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20 }}>
-              <span style={{ color: '#64748b', fontSize: 14 }}>Найдено: {total}</span>
+              <span style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Найдено: {total}</span>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} style={{ padding: '8px 16px', background: page === 0 ? '#e2e8f0' : '#64748b', color: '#fff', border: 'none', borderRadius: '6px', cursor: page === 0 ? 'not-allowed' : 'pointer' }}>
+                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} style={{ padding: '8px 16px', background: page === 0 ? 'var(--color-border)' : 'var(--color-text-muted)', color: page === 0 ? 'var(--color-text-muted)' : 'var(--color-primary-text)', border: 'none', borderRadius: '6px', cursor: page === 0 ? 'not-allowed' : 'pointer' }}>
                   Назад
                 </button>
                 <span style={{ padding: '8px 16px', fontSize: 14 }}>Стр. {page + 1}</span>
-                <button onClick={() => setPage(p => p + 1)} disabled={(page + 1) * limit >= total} style={{ padding: '8px 16px', background: (page + 1) * limit >= total ? '#e2e8f0' : '#64748b', color: '#fff', border: 'none', borderRadius: '6px', cursor: (page + 1) * limit >= total ? 'not-allowed' : 'pointer' }}>
+                <button onClick={() => setPage(p => p + 1)} disabled={(page + 1) * limit >= total} style={{ padding: '8px 16px', background: (page + 1) * limit >= total ? 'var(--color-border)' : 'var(--color-text-muted)', color: (page + 1) * limit >= total ? 'var(--color-text-muted)' : 'var(--color-primary-text)', border: 'none', borderRadius: '6px', cursor: (page + 1) * limit >= total ? 'not-allowed' : 'pointer' }}>
                   Вперед
                 </button>
               </div>

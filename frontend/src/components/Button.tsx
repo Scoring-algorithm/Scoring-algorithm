@@ -14,9 +14,9 @@ export default function Button({
   disabled,
 }: Props) {
   const colors = {
-    primary: '#2563eb',
-    danger: '#dc2626',
-    secondary: '#64748b',
+    primary: 'var(--color-primary)',
+    danger: 'var(--color-danger)',
+    secondary: 'var(--color-text-muted)',
   };
   return (
     <button
@@ -24,7 +24,7 @@ export default function Button({
       disabled={disabled}
       style={{
         background: colors[variant],
-        color: '#fff',
+        color: 'var(--color-primary-text)',
         border: 'none',
         padding: '8px 16px',
         borderRadius: 6,

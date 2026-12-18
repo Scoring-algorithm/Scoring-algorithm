@@ -3,10 +3,10 @@ export default function ErrorMessage({ text }: { text: string }) {
     <div
       style={{
         padding: 16,
-        background: '#fee2e2',
-        color: '#991b1b',
+        background: 'var(--color-error-bg)',
+        color: 'var(--color-error-text)',
         borderRadius: 8,
-        border: '1px solid #fca5a5',
+        border: '1px solid var(--color-error-border)',
       }}
     >
       {text}

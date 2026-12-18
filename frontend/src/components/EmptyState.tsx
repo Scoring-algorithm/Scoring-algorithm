@@ -1,6 +1,6 @@
 export default function EmptyState({ text }: { text: string }) {
   return (
-    <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>
+    <div style={{ padding: 40, textAlign: 'center', color: 'var(--color-text-muted)' }}>
       {text}
     </div>
   );

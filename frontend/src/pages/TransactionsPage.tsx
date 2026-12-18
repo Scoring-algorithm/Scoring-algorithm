@@ -136,23 +136,23 @@ export default function TransactionsPage() {
       </div>
 
 {/* Панель фильтров */}
-      <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', background: '#fff', padding: '16px', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0', alignItems: 'flex-end' }}>
+      <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', background: 'var(--color-surface)', padding: '16px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--color-border)', alignItems: 'flex-end' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>User ID</span>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-muted)' }}>User ID</span>
           <input 
             type="text" 
             value={filterUserId} 
             onChange={(e) => handleFilterChange(setFilterUserId, e.target.value)} 
             placeholder="Поиск по юзеру..."
-            style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none' }}
+            style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)', fontSize: '14px' }}
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>Решение</span>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-muted)' }}>Решение</span>
           <select 
             value={filterDecision} 
             onChange={(e) => handleFilterChange(setFilterDecision, e.target.value)}
-            style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff', minWidth: '140px', outline: 'none' }}
+            style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)', fontSize: '14px', background: 'var(--color-surface)', minWidth: '140px' }}
           >
             <option value="">Все решения</option>
             <option value="approve">approve</option>
@@ -166,8 +166,8 @@ export default function TransactionsPage() {
           onClick={handleExportCSV}
           style={{
             padding: '8px 16px',
-            background: '#0f172a',
-            color: '#fff',
+            background: 'var(--color-ink-button-bg)',
+            color: 'var(--color-ink-button-text)',
             border: 'none',
             borderRadius: '6px',
             fontWeight: 500,
@@ -185,8 +185,8 @@ export default function TransactionsPage() {
 
       {loading ? <Loader /> : (
         <>
-          <table style={{ width: '100%', background: '#fff', borderRadius: 8, borderCollapse: 'collapse', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <thead style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+          <table style={{ width: '100%', background: 'var(--color-surface)', borderRadius: 8, borderCollapse: 'collapse', boxShadow: 'var(--shadow-md)' }}>
+            <thead style={{ background: 'var(--color-surface-muted)', borderBottom: '1px solid var(--color-border)' }}>
               <tr>
                 <th style={{ padding: 12, textAlign: 'left' }}>ID</th>
                 {/* НОВАЯ КОЛОНКА */}
@@ -201,10 +201,10 @@ export default function TransactionsPage() {
             <tbody>
               {transactions && transactions.length > 0 ? (
                 transactions.map((t) => (
-                <tr key={t.id} style={{ borderBottom: '1px solid #f1f5f9', background: selected?.id === t.id ? '#f8fafc' : 'transparent' }}>
+                <tr key={t.id} style={{ borderBottom: '1px solid var(--color-border-subtle)', background: selected?.id === t.id ? 'var(--color-surface-muted)' : 'transparent' }}>
                   <td style={{ padding: 12, fontWeight: 500 }}>{t.transaction_id}</td>
                   {/* ВЫВОД ДАТЫ */}
-                  <td style={{ padding: 12, color: '#475569', fontSize: 14 }}>
+                  <td style={{ padding: 12, color: 'var(--color-text-secondary)', fontSize: 14 }}>
                     {formatDate(t.created_at)}
                   </td>
                   <td style={{ padding: 12 }}>{t.user_id}</td>
@@ -212,7 +212,7 @@ export default function TransactionsPage() {
                   <td style={{ padding: 12 }}>
                     <span style={{ 
                       fontWeight: 700, 
-                      color: '#0f172a' // Если порогов нет (старые записи) — черный
+                      color: 'var(--color-text)' // Если порогов нет (старые записи) — основной цвет текста
                     }}>
                       {t.score}
                     </span>
@@ -230,7 +230,7 @@ export default function TransactionsPage() {
 
           {/* ПАГИНАЦИЯ */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
-            <span style={{ color: '#64748b', fontSize: 14 }}>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>
               Найдено записей: {total}
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -249,13 +249,13 @@ export default function TransactionsPage() {
       {/* ================= МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ ================= */}
       {selected && (
         <div style={{ 
-          position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', 
+          position: 'fixed', inset: 0, background: 'var(--color-overlay)', 
           display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
           backdropFilter: 'blur(2px)'
         }}>
           <div style={{ 
-            background: '#fff', padding: 32, borderRadius: 16, width: '100%', maxWidth: 500,
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+            background: 'var(--color-surface)', padding: 32, borderRadius: 16, width: '100%', maxWidth: 500,
+            boxShadow: 'var(--shadow-modal)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <h2 style={{ margin: 0, fontSize: 20 }}>Детали транзакции</h2>
@@ -263,48 +263,48 @@ export default function TransactionsPage() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontSize: 15 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b' }}>ID транзакции:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>ID транзакции:</span>
                 <span style={{ fontWeight: 600 }}>{selected.transaction_id}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b' }}>Дата и время:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>Дата и время:</span>
                 <span style={{ fontWeight: 600 }}>{formatDate(selected.created_at)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b' }}>Пользователь:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>Пользователь:</span>
                 <span style={{ fontWeight: 600 }}>{selected.user_id}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b' }}>Устройство:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>Устройство:</span>
                 <span style={{ fontWeight: 600 }}>{selected.device_id || 'Неизвестно'}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b' }}>Сумма:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>Сумма:</span>
                 <span style={{ fontWeight: 600 }}>{selected.amount.toLocaleString()} {selected.currency}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b' }}>Скоринг (риск):</span>
-                <span style={{ fontWeight: 700, color: selected.score > 0.7 ? '#dc2626' : selected.score > 0.3 ? '#f59e0b' : '#16a34a' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>Скоринг (риск):</span>
+                <span style={{ fontWeight: 700, color: selected.score > 0.7 ? 'var(--color-danger-text)' : selected.score > 0.3 ? 'var(--color-warning-text)' : 'var(--color-success-text)' }}>
                   {selected.score}
                 </span>
               </div>
             </div>
 
             {/* ПОРОГИ */}
-            <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, marginTop: 8 }}>
-              <div style={{ fontSize: 13, color: '#64748b', marginBottom: 12, fontWeight: 600 }}>Пороги на момент решения:</div>
+            <div style={{ background: 'var(--color-surface-muted)', padding: 16, borderRadius: 8, marginTop: 8 }}>
+              <div style={{ fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 12, fontWeight: 600 }}>Пороги на момент решения:</div>
               
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                 {/* Зона одобрения */}
-                <div style={{ flex: selected.threshold_low || 0.3, height: 8, background: '#16a34a', borderRadius: '4px 0 0 4px' }}></div>
+                <div style={{ flex: selected.threshold_low || 0.3, height: 8, background: 'var(--color-success)', borderRadius: '4px 0 0 4px' }}></div>
                 {/* Зона проверки */}
-                <div style={{ flex: (selected.threshold_medium || 0.7) - (selected.threshold_low || 0.3), height: 8, background: '#f59e0b' }}></div>
+                <div style={{ flex: (selected.threshold_medium || 0.7) - (selected.threshold_low || 0.3), height: 8, background: 'var(--color-warning)' }}></div>
                 {/* Зона отказа */}
-                <div style={{ flex: 1 - (selected.threshold_medium || 0.7), height: 8, background: '#dc2626', borderRadius: '0 4px 4px 0' }}></div>
+                <div style={{ flex: 1 - (selected.threshold_medium || 0.7), height: 8, background: 'var(--color-danger)', borderRadius: '0 4px 4px 0' }}></div>
               </div>
               
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 12, color: '#64748b' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 12, color: 'var(--color-text-muted)' }}>
                 <span>0.0</span>
                 <span style={{ marginLeft: `${(selected.threshold_low || 0.3) * 100}%` }}>
                   Low: {selected.threshold_low ?? '—'}
@@ -319,7 +319,7 @@ export default function TransactionsPage() {
               {/* БЛОК: ПРИЧИНЫ РЕШЕНИЯ */}
               {selected.reasons && selected.reasons.length > 0 && (
                 <div style={{ marginTop: 16 }}>
-                  <div style={{ fontSize: 13, color: '#64748b', marginBottom: 12, fontWeight: 600 }}>
+                  <div style={{ fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 12, fontWeight: 600 }}>
                     {selected.decision === 'approve' ? 'Факторы, учтенные при одобрении:' : 'Факторы, повлиявшие на решение:'}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -327,10 +327,10 @@ export default function TransactionsPage() {
                       <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
                         <span style={{ 
                           width: 10, height: 10, borderRadius: '50%', 
-                          background: r.type === 'risk' ? '#dc2626' : r.type === 'safe' ? '#16a34a' : '#94a3b8' 
+                          background: r.type === 'risk' ? 'var(--color-danger)' : r.type === 'safe' ? 'var(--color-success)' : 'var(--color-neutral)' 
                         }}></span>
                         <span style={{ 
-                          color: r.type === 'risk' ? '#991b1b' : r.type === 'safe' ? '#166534' : '#475569', 
+                          color: r.type === 'risk' ? 'var(--color-error-text)' : r.type === 'safe' ? 'var(--color-success-text)' : 'var(--color-text-secondary)', 
                           fontWeight: 500 
                         }}>
                           {r.text}
@@ -350,9 +350,9 @@ export default function TransactionsPage() {
 
       {/* Модалка создания */}
       {isFormOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'var(--color-modal-overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <form onSubmit={handleScore} style={{ 
-            background: '#fff', 
+            background: 'var(--color-surface)', 
             padding: 24, 
             borderRadius: 12, 
             width: 500,             // Чуть шире (было 400)
@@ -365,49 +365,49 @@ export default function TransactionsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 User ID 
-                <input value={formData.user_id} onChange={e => setFormData({...formData, user_id: e.target.value})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} required />
+                <input value={formData.user_id} onChange={e => setFormData({...formData, user_id: e.target.value})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)' }} required />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 Amount
-                <input type="number" value={formData.amount} onChange={e => setFormData({...formData, amount: Number(e.target.value)})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} required />
+                <input type="number" value={formData.amount} onChange={e => setFormData({...formData, amount: Number(e.target.value)})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)' }} required />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 Device ID
-                <input value={formData.device_id} onChange={e => setFormData({...formData, device_id: e.target.value})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
+                <input value={formData.device_id} onChange={e => setFormData({...formData, device_id: e.target.value})} style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-input-border)' }} />
               </label>
-                            <details style={{ marginTop: 8, padding: 8, background: '#f8fafc', borderRadius: 8 }}>
-                <summary style={{ fontSize: 13, color: '#64748b', cursor: 'pointer', fontWeight: 600 }}>Параметры ML-модели (V1-V5)</summary>
+                            <details style={{ marginTop: 8, padding: 8, background: 'var(--color-surface-muted)', borderRadius: 8 }}>
+                <summary style={{ fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer', fontWeight: 600 }}>Параметры ML-модели (V1-V5)</summary>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                     V1
-                    <input type="number" step="any" value={formData.v1} onChange={e => setFormData({...formData, v1: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <input type="number" step="any" value={formData.v1} onChange={e => setFormData({...formData, v1: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--color-input-border)' }} />
                   </label>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                     V2
-                    <input type="number" step="any" value={formData.v2} onChange={e => setFormData({...formData, v2: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <input type="number" step="any" value={formData.v2} onChange={e => setFormData({...formData, v2: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--color-input-border)' }} />
                   </label>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                     V3
-                    <input type="number" step="any" value={formData.v3} onChange={e => setFormData({...formData, v3: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <input type="number" step="any" value={formData.v3} onChange={e => setFormData({...formData, v3: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--color-input-border)' }} />
                   </label>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                     V4
-                    <input type="number" step="any" value={formData.v4} onChange={e => setFormData({...formData, v4: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <input type="number" step="any" value={formData.v4} onChange={e => setFormData({...formData, v4: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--color-input-border)' }} />
                   </label>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                     V5
-                    <input type="number" step="any" value={formData.v5} onChange={e => setFormData({...formData, v5: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <input type="number" step="any" value={formData.v5} onChange={e => setFormData({...formData, v5: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--color-input-border)' }} />
                   </label>
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                     Scaled Time
-                    <input type="number" step="any" value={formData.scaled_time} onChange={e => setFormData({...formData, scaled_time: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <input type="number" step="any" value={formData.scaled_time} onChange={e => setFormData({...formData, scaled_time: Number(e.target.value)})} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--color-input-border)' }} />
                   </label>
                 </div>
               </details>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
               <Button variant="secondary" onClick={() => setIsFormOpen(false)}>Отмена</Button>
-              <button type="submit" style={{ padding: '8px 16px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 500, cursor: 'pointer' }}>
+              <button type="submit" style={{ padding: '8px 16px', background: 'var(--color-primary)', color: 'var(--color-primary-text)', border: 'none', borderRadius: '6px', fontWeight: 500, cursor: 'pointer' }}>
                 Отправить
               </button>
             </div>

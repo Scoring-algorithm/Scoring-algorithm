@@ -30,12 +30,12 @@ export default function ThresholdsPage() {
   return (
     <div style={{ maxWidth: 600 }}>
       <h1>Настройка порогов</h1>
-      <div style={{ background: '#fff', padding: 32, borderRadius: 12, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+      <div style={{ background: 'var(--color-surface)', padding: 32, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}>
         
         <div style={{ marginBottom: 32 }}>
           <label style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
             <span>Одобрять, если Score меньше:</span>
-            <span style={{ color: '#16a34a' }}>{low}</span>
+            <span style={{ color: 'var(--color-success-text)' }}>{low}</span>
           </label>
           <input type="range" min="0" max="1" step="0.05" value={low} onChange={e => setLow(Number(e.target.value))} style={{ width: '100%', marginTop: 8 }} />
         </div>
@@ -43,12 +43,12 @@ export default function ThresholdsPage() {
         <div style={{ marginBottom: 32 }}>
           <label style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
             <span>Отклонять, если Score больше:</span>
-            <span style={{ color: '#dc2626' }}>{medium}</span>
+            <span style={{ color: 'var(--color-danger-text)' }}>{medium}</span>
           </label>
           <input type="range" min="0" max="1" step="0.05" value={medium} onChange={e => setMedium(Number(e.target.value))} style={{ width: '100%', marginTop: 8 }} />
         </div>
 
-        <div style={{ padding: 16, background: '#f8fafc', borderRadius: 8, marginBottom: 24 }}>
+        <div style={{ padding: 16, background: 'var(--color-surface-muted)', borderRadius: 8, marginBottom: 24 }}>
           <p style={{ margin: 0 }}>Зона проверки: от <b>{low}</b> до <b>{medium}</b></p>
         </div>
 
