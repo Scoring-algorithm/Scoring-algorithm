@@ -1,102 +1,133 @@
-import json
-import os
+"""API для чтения аудит-лога (JSONL) и его экспорта в CSV."""
+
 import csv
-from io import StringIO
+import json
 from collections import deque
+from io import StringIO
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from typing import Optional
+
 from backend.core.config import settings
 
 router = APIRouter(tags=["Audit"])
 
-# Роут для скачивания CSV должен находиться НАД основным роутом /audit
+
+def _format_audit_details(log_data: dict) -> str:
+    """Превращает payload события в компактную строку для CSV."""
+    payload_data = log_data.get("payload") or {}
+    event = log_data.get("event_type")
+
+    if event == "score_decision":
+        return (
+            f"TX: {payload_data.get('transaction_id')} | "
+            f"User: {payload_data.get('user_id')} | "
+            f"Score: {payload_data.get('score')} | "
+            f"Decision: {payload_data.get('decision')}"
+        )
+    if event == "thresholds_updated":
+        return f"Low: {payload_data.get('low')} | Med: {payload_data.get('medium')}"
+    return json.dumps(payload_data, ensure_ascii=False)
+
+
+def _matches_filters(log_data: dict, event_type: str | None, user_id: str | None) -> bool:
+    """Проверяет, подходит ли запись аудита под фильтры."""
+    if event_type and log_data.get("event_type") != event_type:
+        return False
+    if user_id:
+        payload = log_data.get("payload") or {}
+        if str(payload.get("user_id")) != str(user_id):
+            return False
+    return True
+
+
+# Роут для скачивания CSV должен находиться НАД основным роутом /audit,
+# чтобы FastAPI не пытался трактовать "export-csv" как часть другого маршрута.
 @router.get("/audit/export-csv")
 def export_audit_csv(
-    event_type: Optional[str] = Query(None, description="Фильтр по типу события"),
-    user_id: Optional[str] = Query(None, description="Фильтр по ID пользователя")
+    event_type: str | None = Query(None, description="Фильтр по типу события"),
+    user_id: str | None = Query(None, description="Фильтр по ID пользователя"),
 ):
-    """
-    Генерирует и отдаёт CSV файл с логами на основе переданных Query параметров.
-    """
-    file_path = settings.audit_log_path
-    
-    if not os.path.exists(file_path):
-        output = StringIO()
-        writer = csv.writer(output, delimiter=';')
-        writer.writerow(["Логи отсутствуют"])
-        output.seek(0)
-        return StreamingResponse(output, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=audit_log.csv"})
+    """Генерирует CSV с записями аудита с учётом фильтров."""
+    file_path = Path(settings.audit_log_path)
 
     output = StringIO()
-    writer = csv.writer(output, delimiter=';')
+    output.write("\ufeff")  # BOM для корректной кириллицы в Excel
+    writer = csv.writer(output, delimiter=";")
+
+    if not file_path.exists():
+        writer.writerow(["Логи отсутствуют"])
+        output.seek(0)
+        return StreamingResponse(
+            output,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": "attachment; filename=audit_log.csv"},
+        )
+
     writer.writerow(["Timestamp", "Event Type", "Actor", "Details / Payload"])
 
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        with file_path.open("r", encoding="utf-8") as f:
             for line in f:
                 if not line.strip():
                     continue
-                log_data = json.loads(line)
-                
-                if event_type and log_data.get("event_type") != event_type:
+                try:
+                    log_data = json.loads(line)
+                except json.JSONDecodeError:
+                    # Одна повреждённая строка не должна ломать весь экспорт.
                     continue
-                if user_id:
-                    payload = log_data.get("payload") or {}
-                    if str(payload.get("user_id")) != str(user_id):
-                        continue
-                
-                payload_data = log_data.get("payload") or {}
-                if log_data.get("event_type") == 'score_decision':
-                    details = f"TX: {payload_data.get('transaction_id')} | User: {payload_data.get('user_id')} | Score: {payload_data.get('score')} | Decision: {payload_data.get('decision')}"
-                elif log_data.get("event_type") == 'thresholds_updated':
-                    details = f"Low: {payload_data.get('low')} | Med: {payload_data.get('medium')}"
-                else:
-                    details = json.dumps(payload_data, ensure_ascii=False)
+
+                if not _matches_filters(log_data, event_type, user_id):
+                    continue
 
                 writer.writerow([
                     log_data.get("timestamp", ""),
                     log_data.get("event_type", ""),
                     log_data.get("actor", ""),
-                    details
+                    _format_audit_details(log_data),
                 ])
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ошибка генерации CSV: {e}")
 
     output.seek(0)
-    return StreamingResponse(output, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=audit_log.csv"})
+    return StreamingResponse(
+        output,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=audit_log.csv"},
+    )
 
 
 @router.get("/audit")
 def get_audit_logs(
-    event_type: Optional[str] = Query(None, description="Фильтр по типу события"),
-    user_id: Optional[str] = Query(None, description="Фильтр по ID пользователя внутри payload"),
-    skip: int = 0,
-    limit: int = 50
+    event_type: str | None = Query(None, description="Фильтр по типу события"),
+    user_id: str | None = Query(None, description="Фильтр по ID пользователя внутри payload"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
 ):
     """
-    Читает файл аудита (JSONL) с серверной фильтрацией и пагинацией.
-    Использует deque для хранения только последних N*2 записей (экономия памяти).
+    Читает JSONL-аудит с фильтрацией и пагинацией.
+
+    Файл append-only, новые записи в конце. Чтобы не держать весь файл в памяти,
+    deque(maxlen=...) оставляет только последние skip + limit записей с запасом.
+    total считается в пределах прочитанного буфера.
     """
-    file_path = settings.audit_log_path
-    
-    if not os.path.exists(file_path):
+    file_path = Path(settings.audit_log_path)
+
+    if not file_path.exists():
         return {"items": [], "total": 0}
 
-    # Чтобы не читать файл целиком в память, читаем его и оставляем последние (skip + limit + запас) записей
-    # Это работает для append-only логов, где новые записи в конце.
     buffer_size = skip + limit
-    
+
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
-            # Читаем только последние buffer_size * 3 записей (с запасом на фильтрацию)
-            # deque с maxlen автоматически выкидывает старые элементы
+        with file_path.open("r", encoding="utf-8") as f:
+            # deque читает файл построчно и автоматически выкидывает старые строки.
             last_lines = deque(f, maxlen=buffer_size * 3)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ошибка чтения логов: {e}")
 
-    # Теперь применяем фильтры к этим последним записям (в обратном порядке - новые сверху)
     filtered = []
+    # Новые записи сверху
     for line in reversed(last_lines):
         if not line.strip():
             continue
@@ -104,19 +135,13 @@ def get_audit_logs(
             log_data = json.loads(line)
         except json.JSONDecodeError:
             continue
-        
-        if event_type and log_data.get("event_type") != event_type:
-            continue
-        if user_id:
-            payload = log_data.get("payload") or {}
-            if str(payload.get("user_id")) != str(user_id):
-                continue
-        filtered.append(log_data)
 
-    # Применяем skip и limit уже к отфильтрованным
+        if _matches_filters(log_data, event_type, user_id):
+            filtered.append(log_data)
+
     paginated = filtered[skip:skip + limit]
-    
+
     return {
         "items": paginated,
-        "total": len(filtered)  # Общее кол-во подходящих под фильтр (в пределах прочитанного буфера)
+        "total": len(filtered),
     }

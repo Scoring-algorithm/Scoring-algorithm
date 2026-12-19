@@ -3,3 +3,5 @@ scikit-learn==1.5.1
 joblib==1.4.2
 numpy==1.26.4
 kagglehub==0.2.7
+# SMOTE из imblearn — версия совместима со scikit-learn 1.5.1
+imbalanced-learn==0.12.4
