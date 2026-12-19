@@ -1,22 +1,32 @@
 import axios from 'axios';
-import type { Transaction, Thresholds } from '../types/transaction';
+import type {
+  AuditLogEntry,
+  DashboardAnalytics,
+  Thresholds,
+  Transaction,
+} from '../types/transaction';
 
+// В dev-режиме Vite проксирует /api на backend, в Docker — Nginx.
 const api = axios.create({
   baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
 export const apiService = {
-  async downloadAuditCsv(eventType?: string, userId?: string) {
+  /** Скачивает аудит-лог в CSV. Важно: запрос идёт через /api (как и остальные). */
+  async downloadAuditCsv(eventType?: string, userId?: string): Promise<Blob> {
     const params = new URLSearchParams();
     if (eventType) params.append('event_type', eventType);
     if (userId) params.append('user_id', userId);
-    const response = await fetch(`/audit/export-csv?${params.toString()}`);
-    if (!response.ok) throw new Error('Ошибка скачивания');
-    return await response.blob();
+
+    const response = await api.get(`/audit/export-csv?${params.toString()}`, {
+      responseType: 'blob',
+    });
+    return response.data;
   },
 
-  async downloadTransactionsCsv(userId?: string, decision?: string) {
+  /** Скачивает транзакции в CSV с учётом фильтров. */
+  async downloadTransactionsCsv(userId?: string, decision?: string): Promise<Blob> {
     const params = new URLSearchParams();
     if (userId) params.append('user_id', userId);
     if (decision) params.append('decision', decision);
@@ -28,15 +38,20 @@ export const apiService = {
   },
 
   // Возвращаем объект с items и total
-  getTransactions: async (params: { user_id?: string, decision?: string, skip?: number, limit?: number }): Promise<{ items: Transaction[], total: number }> => {
+  getTransactions: async (params: {
+    user_id?: string;
+    decision?: string;
+    skip?: number;
+    limit?: number;
+  }): Promise<{ items: Transaction[]; total: number }> => {
     const res = await api.get('/transactions', { params });
     return res.data;
   },
 
- scoreTransaction: async (data: { 
-    id: string; 
-    user_id: string; 
-    amount: number; 
+  scoreTransaction: async (data: {
+    id: string;
+    user_id: string;
+    amount: number;
     device_id?: string;
     transaction_type?: string;
     merchant_category?: string;
@@ -52,13 +67,18 @@ export const apiService = {
     const res = await api.get('/thresholds');
     return res.data;
   },
-  
-  getDashboardAnalytics: async () => {
+
+  getDashboardAnalytics: async (): Promise<DashboardAnalytics> => {
     const res = await api.get('/analytics');
     return res.data;
   },
 
-  getAuditLogs: async (params: { user_id?: string, event_type?: string, skip?: number, limit?: number }): Promise<{ items: any[], total: number }> => {
+  getAuditLogs: async (params: {
+    user_id?: string;
+    event_type?: string;
+    skip?: number;
+    limit?: number;
+  }): Promise<{ items: AuditLogEntry[]; total: number }> => {
     const res = await api.get('/audit', { params });
     return res.data;
   },
@@ -66,5 +86,5 @@ export const apiService = {
   updateThresholds: async (low_max: number, medium_max: number): Promise<Thresholds> => {
     const res = await api.post('/thresholds', { low_max, medium_max });
     return res.data;
-  }
+  },
 };

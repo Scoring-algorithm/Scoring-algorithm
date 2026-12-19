@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Loader from '../components/Loader';
 import { apiService } from '../api/client';
 import type { Transaction } from '../types/transaction';
 
-// Вспомогательная функция для красивого вывода даты
+// Вспомогательная функция для красивого вывода даты.
+// Backend хранит время в UTC, но SQLite отдаёт его без суффикса зоны,
+// поэтому явно дописываем "Z", чтобы браузер не считал его локальным.
 const formatDate = (dateString: string) => {
   if (!dateString) return '-';
-  const date = new Date(dateString);
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/.test(dateString);
+  const date = new Date(hasTimezone ? dateString : `${dateString}Z`);
+  if (Number.isNaN(date.getTime())) return dateString;
   return date.toLocaleString('ru-RU', {
     day: '2-digit',
     month: '2-digit',
@@ -30,10 +34,12 @@ export default function TransactionsPage() {
   const [page, setPage] = useState(0);
   const limit = 10;
 
-  // Стейт для формы создания транзакции
+  // Стейт для формы создания транзакции.
+  // ID генерируется в обработчике открытия/отправки, а не во время render,
+  // чтобы не нарушать правило чистоты React-компонентов.
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formData, setFormData] = useState({ 
-    id: `TX-${Date.now()}`, 
+  const [formData, setFormData] = useState({
+    id: '',
     user_id: 'user-1', 
     amount: 1000, 
     device_id: 'iphone-12',
@@ -44,7 +50,7 @@ export default function TransactionsPage() {
     v1: 0, v2: 0, v3: 0, v4: 0, v5: 0
   });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const data = await apiService.getTransactions({
@@ -61,7 +67,7 @@ export default function TransactionsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterUserId, filterDecision, page, limit]);
 
   const handleExportCSV = async () => {
     try {
@@ -78,7 +84,7 @@ export default function TransactionsPage() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (e) {
+    } catch {
       alert("Не удалось выгрузить CSV-файл.");
     }
   };
@@ -86,13 +92,18 @@ export default function TransactionsPage() {
   useEffect(() => {
     const timer = setTimeout(() => { loadData(); }, 300);
     return () => clearTimeout(timer);
-  }, [filterUserId, filterDecision, page]);
+  }, [loadData]);
+
+  const handleOpenForm = () => {
+    setFormData((prev) => ({ ...prev, id: `TX-${Date.now()}` }));
+    setIsFormOpen(true);
+  };
 
   const handleScore = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await apiService.scoreTransaction({
-        id: formData.id,
+        id: formData.id || `TX-${Date.now()}`,
         user_id: formData.user_id,
         amount: Number(formData.amount),
         device_id: formData.device_id,
@@ -109,21 +120,25 @@ export default function TransactionsPage() {
           "V5": Number(formData.v5),
         }
       });
-      // ... (сброс формы)
-      setFormData({ 
-        ...formData, 
-        id: `TX-${Date.now()}`, 
+      // Обновляем ID, чтобы следующая транзакция не получила дубликат
+      setFormData({
+        ...formData,
+        id: `TX-${Date.now()}`,
         amount: 1000,
-        v1: 0, v2: 0, v3: 0, v4: 0, v5: 0 
+        v1: 0, v2: 0, v3: 0, v4: 0, v5: 0
       });
-      setPage(0);
-      loadData(); 
-    } catch (e) {
+      if (page === 0) {
+        loadData();
+      } else {
+        // Смена страницы сама вызовет loadData через useEffect
+        setPage(0);
+      }
+    } catch {
       alert("Ошибка при отправке");
     }
   };
 
-  const handleFilterChange = (setter: any, value: string) => {
+  const handleFilterChange = (setter: (value: string) => void, value: string) => {
     setter(value);
     setPage(0);
   };
@@ -132,7 +147,7 @@ export default function TransactionsPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
         <h1>Мониторинг транзакций</h1>
-        <Button onClick={() => setIsFormOpen(true)}>+ Симулировать транзакцию</Button>
+        <Button onClick={handleOpenForm}>+ Симулировать транзакцию</Button>
       </div>
 
 {/* Панель фильтров */}
@@ -285,7 +300,7 @@ export default function TransactionsPage() {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 8 }}>
                 <span style={{ color: 'var(--color-text-muted)' }}>Скоринг (риск):</span>
-                <span style={{ fontWeight: 700, color: selected.score > 0.7 ? 'var(--color-danger-text)' : selected.score > 0.3 ? 'var(--color-warning-text)' : 'var(--color-success-text)' }}>
+                <span style={{ fontWeight: 700, color: selected.score >= (selected.threshold_medium ?? 0.7) ? 'var(--color-danger-text)' : selected.score >= (selected.threshold_low ?? 0.3) ? 'var(--color-warning-text)' : 'var(--color-success-text)' }}>
                   {selected.score}
                 </span>
               </div>
@@ -297,19 +312,19 @@ export default function TransactionsPage() {
               
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                 {/* Зона одобрения */}
-                <div style={{ flex: selected.threshold_low || 0.3, height: 8, background: 'var(--color-success)', borderRadius: '4px 0 0 4px' }}></div>
+                <div style={{ flex: selected.threshold_low ?? 0.3, height: 8, background: 'var(--color-success)', borderRadius: '4px 0 0 4px' }}></div>
                 {/* Зона проверки */}
-                <div style={{ flex: (selected.threshold_medium || 0.7) - (selected.threshold_low || 0.3), height: 8, background: 'var(--color-warning)' }}></div>
+                <div style={{ flex: (selected.threshold_medium ?? 0.7) - (selected.threshold_low ?? 0.3), height: 8, background: 'var(--color-warning)' }}></div>
                 {/* Зона отказа */}
-                <div style={{ flex: 1 - (selected.threshold_medium || 0.7), height: 8, background: 'var(--color-danger)', borderRadius: '0 4px 4px 0' }}></div>
+                <div style={{ flex: 1 - (selected.threshold_medium ?? 0.7), height: 8, background: 'var(--color-danger)', borderRadius: '0 4px 4px 0' }}></div>
               </div>
-              
+
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 12, color: 'var(--color-text-muted)' }}>
                 <span>0.0</span>
-                <span style={{ marginLeft: `${(selected.threshold_low || 0.3) * 100}%` }}>
+                <span style={{ marginLeft: `${(selected.threshold_low ?? 0.3) * 100}%` }}>
                   Low: {selected.threshold_low ?? '—'}
                 </span>
-                <span style={{ marginLeft: `${((selected.threshold_medium || 0.7) - (selected.threshold_low || 0.3)) * 100}%` }}>
+                <span style={{ marginLeft: `${((selected.threshold_medium ?? 0.7) - (selected.threshold_low ?? 0.3)) * 100}%` }}>
                   Med: {selected.threshold_medium ?? '—'}
                 </span>
                 <span>1.0</span>

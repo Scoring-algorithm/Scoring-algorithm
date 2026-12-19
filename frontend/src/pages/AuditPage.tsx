@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiService } from '../api/client';
 import Loader from '../components/Loader';
+import type { AuditLogEntry } from '../types/transaction';
 
 export default function AuditPage() {
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -14,7 +15,7 @@ export default function AuditPage() {
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const loadLogs = async () => {
+  const loadLogs = useCallback(async () => {
     setLoading(true);
     try {
       const data = await apiService.getAuditLogs({
@@ -30,14 +31,15 @@ export default function AuditPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterEventType, filterUserId, page, limit]);
 
+  // Небольшой debounce, чтобы не дёргать API на каждый символ фильтра.
   useEffect(() => {
     const timer = setTimeout(() => { loadLogs(); }, 300);
     return () => clearTimeout(timer);
-  }, [filterEventType, filterUserId, page]);
+  }, [loadLogs]);
 
-  const handleFilterChange = (setter: any, value: string) => {
+  const handleFilterChange = (setter: (value: string) => void, value: string) => {
     setter(value);
     setPage(0);
   };
@@ -55,7 +57,7 @@ export default function AuditPage() {
       window.URL.revokeObjectURL(url);
       setToastMessage('Файл выгружен успешно!');
       setTimeout(() => setToastMessage(null), 3000);
-    } catch (error) {
+    } catch {
       alert('Не удалось выгрузить CSV-файл.');
     }
   };
@@ -63,13 +65,13 @@ export default function AuditPage() {
   return (
     <div style={{ position: 'relative' }}>
       <h1>Аудит-лог</h1>
-      
+
       {toastMessage && (
         <div style={{ position: 'fixed', top: '20px', right: '20px', background: 'var(--color-toast-bg)', color: 'var(--color-primary-text)', padding: '12px 24px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 2000, fontWeight: 500, fontSize: '14px' }}>
           ✅ {toastMessage}
         </div>
       )}
-      
+
       <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', background: 'var(--color-surface)', padding: '16px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--color-border)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-muted)' }}>User ID</span>
@@ -83,7 +85,7 @@ export default function AuditPage() {
             <option value="thresholds_updated">thresholds_updated</option>
           </select>
         </div>
-        
+
         <button onClick={handleExportCSV} style={{ padding: '8px 16px', background: 'var(--color-ink-button-bg)', color: 'var(--color-ink-button-text)', border: 'none', borderRadius: '6px', fontWeight: 500, fontSize: '14px', cursor: 'pointer', height: '35px', display: 'flex', alignItems: 'center' }}>
           Выгрузить CSV
         </button>
@@ -91,16 +93,16 @@ export default function AuditPage() {
 
       <div style={{ background: 'var(--color-surface)', padding: 24, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}>
         <p style={{ color: 'var(--color-text-muted)', marginBottom: 16 }}>Журнал неизменяемых событий (append-only).</p>
-        
+
         {loading ? <Loader /> : logs.length === 0 ? (
           <div style={{ color: 'var(--color-text-muted)' }}>Записи не найдены. Измените параметры фильтрации!</div>
         ) : (
           <>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {logs.map((log, index) => (
-                <div key={index} style={{ padding: 12, background: 'var(--color-surface-muted)', borderRadius: 8, fontFamily: 'monospace', fontSize: 13, borderLeft: '4px solid var(--color-accent)' }}>
+                <div key={`${log.timestamp}-${index}`} style={{ padding: 12, background: 'var(--color-surface-muted)', borderRadius: 8, fontFamily: 'monospace', fontSize: 13, borderLeft: '4px solid var(--color-accent)' }}>
                   <div style={{ color: 'var(--color-text-muted)', marginBottom: 4 }}>
-                    [{new Date(log.timestamp).toLocaleString('ru-RU')}] 
+                    [{new Date(log.timestamp).toLocaleString('ru-RU')}]
                     <b style={{ color: 'var(--color-text)', marginLeft: 8 }}>{log.event_type}</b>
                   </div>
                   <div><b>Actor:</b> {log.actor}</div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Button from '../components/Button';
+import ErrorMessage from '../components/ErrorMessage';
 import Loader from '../components/Loader';
 import { apiService } from '../api/client';
 
@@ -8,30 +9,70 @@ export default function ThresholdsPage() {
   const [medium, setMedium] = useState(0.7);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiService.getThresholds().then(data => {
-      setLow(data.low_max);
-      setMedium(data.medium_max);
-      setLoading(false);
-    });
+    let cancelled = false;
+
+    apiService
+      .getThresholds()
+      .then((data) => {
+        if (cancelled) return;
+        setLow(data.low_max);
+        setMedium(data.medium_max);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSave = async () => {
-    if (low >= medium) return alert("Нижний порог должен быть меньше верхнего!");
+    // Дублируем проверку с backend, чтобы дать пользователю быстрый отклик.
+    if (low < 0 || medium > 1 || low >= medium) {
+      setError('Нижний порог должен быть меньше верхнего и в диапазоне 0..1.');
+      return;
+    }
+
     setSaving(true);
-    await apiService.updateThresholds(low, medium);
-    setSaving(false);
-    alert("Пороги успешно обновлены! (Событие записано в аудит)");
+    setError(null);
+    try {
+      await apiService.updateThresholds(low, medium);
+      alert('Пороги успешно обновлены! (Событие записано в аудит)');
+    } catch {
+      setError('Не удалось сохранить пороги. Проверьте значения и попробуйте снова.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) return <Loader />;
+  if (loadError) {
+    return (
+      <div style={{ maxWidth: 600 }}>
+        <h1>Настройка порогов</h1>
+        <ErrorMessage text="Не удалось загрузить пороги. Проверьте, запущен ли backend." />
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: 600 }}>
       <h1>Настройка порогов</h1>
       <div style={{ background: 'var(--color-surface)', padding: 32, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}>
-        
+        {error && (
+          <div style={{ marginBottom: 20 }}>
+            <ErrorMessage text={error} />
+          </div>
+        )}
+
         <div style={{ marginBottom: 32 }}>
           <label style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
             <span>Одобрять, если Score меньше:</span>
